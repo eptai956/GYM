@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<title>雙人健身紀錄</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172b4d;--muted:#667085;--line:#e4e8ef;--accent:#2457a7;--soft:#eaf1fc;--danger:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202939;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{background:var(--ink);color:white;padding:22px 16px 18px;position:sticky;top:0;z-index:5}
+header h1{font-size:21px;margin:0 0 5px}header p{font-size:12px;margin:0;color:#d7e1f2}
+main{max-width:760px;margin:auto;padding:14px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 13px}.tab{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:999px;white-space:nowrap;font-weight:650;color:var(--ink)}.tab.active{background:var(--ink);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 7px #18223008}
+h2{font-size:17px;margin:0 0 12px;color:var(--ink)}h3{font-size:15px;margin:0;color:var(--ink)}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:9px;padding:11px 10px;font-size:16px;background:white;color:#202939;min-width:0}
+textarea{min-height:70px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 13px;font-size:14px;font-weight:650;background:var(--soft);color:var(--accent)}
+button.primary{background:var(--accent);color:white}button.dark{background:var(--ink);color:white}button.ghost{background:#f2f4f7;color:#344054}button.danger{background:#fff0ef;color:var(--danger)}
+button:active{transform:scale(.99)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow button{flex:1}
+.exercise{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.exercise-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}.check input{width:18px;height:18px}
+.badge{font-size:11px;border-radius:999px;padding:4px 8px;background:#eef2f6;color:#475467}.badge.warn{background:#fff4e5;color:#9a6700}.badge.ok{background:#e9f7ef;color:#18794e}
+.hidden{display:none!important}.record{border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0}.record summary{cursor:pointer;font-weight:700;color:var(--ink)}.record-body{padding-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+.notice{background:#fff8e8;border:1px solid #f3dfae;color:#805b12;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:12px}
+.metric{font-size:22px;font-weight:750;color:var(--ink)}.pill{display:inline-block;background:#f2f4f7;border-radius:7px;padding:3px 7px;margin:2px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+@media(min-width:600px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>雙人健身紀錄</h1><p>快速記錄・個別重量・歷史查詢・自行備份</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="new">今日紀錄</button>
+<button class="tab" data-tab="history">歷史紀錄</button>
+<button class="tab" data-tab="stats">動作統計</button>
+<button class="tab" data-tab="settings">設定與備份</button>
+</div>
+<section id="new">
+<div class="card">
+<div class="row"><h2>建立訓練紀錄</h2><span class="badge ok">自動帶入最近重量</span></div>
+<div class="grid">
+<div><label>訓練日期</label><input type="date" id="workDate"></div>
+<div><label>訓練類型</label><select id="workType"><option>腿部</option><option>胸部</option><option>背部</option><option>復健／其他</option><option>自由安排</option></select></div>
+</div>
+<p class="small">勾選本次有做的動作；兩個人的重量分開輸入。沒來或沒做就留白，不會覆蓋對方上次紀錄。</p>
+<div id="exerciseList"></div>
+<div class="btnrow"><button id="addExercise">＋新增動作</button><button id="saveWorkout" class="primary">儲存本次訓練</button></div>
+</div>
+<div class="card">
+<h2>本次身體狀況</h2>
+<div class="grid">
+<div><label>腰部</label><select id="backPain"><option>無疼痛</option><option>輕微不適</option><option>明顯疼痛</option></select></div>
+<div><label>右肩</label><select id="shoulderPain"><option>無疼痛</option><option>輕微不適</option><option>明顯疼痛</option></select></div>
+<div><label>訓練後反應</label><select id="response"><option>正常</option><option>有些疲勞</option><option>出現不適</option></select></div>
+<div><label>治療／階段標記</label><select id="phase"><option>目前訓練期</option><option>其他</option></select></div>
+</div>
+<label style="margin-top:10px">備註（例如隔天反應、動作調整）</label><textarea id="notes" placeholder="可留白"></textarea>
+</div>
+</section>
+<section id="history" class="hidden">
+<div class="card"><h2>歷史紀錄</h2><div class="grid"><div><label>依日期搜尋</label><input type="date" id="filterDate"></div><div><label>依動作搜尋</label><input id="filterExercise" placeholder="例如：腿推機"></div></div><div id="historyList"></div></div>
+</section>
+<section id="stats" class="hidden">
+<div class="card"><h2>動作重量歷史</h2><label>選擇動作</label><select id="statsExercise"></select><div id="statsContent" style="margin-top:12px"></div></div>
+<div class="card"><h2>使用提醒</h2><p class="small">統計呈現實際紀錄，不會把歷史最高重量當作目前訓練目標。不同階段的紀錄應分開理解。</p></div>
+</section>
+<section id="settings" class="hidden">
+<div class="card"><h2>資料備份與還原</h2><p class="small">資料目前儲存在這支 iPhone 的瀏覽器。本機資料不會自動同步；請定期下載 JSON 備份，換手機或清除 Safari 資料前先備份。</p><div class="btnrow"><button class="primary" id="exportJson">下載完整備份 JSON</button><button id="exportCsv">匯出 CSV</button></div><label style="margin-top:12px">從 JSON 備份還原</label><input type="file" id="importFile" accept=".json,application/json"><p class="small">還原會以備份內容取代目前資料，建議先下載目前備份。</p></div>
+<div class="card"><h2>動作清單管理</h2><p class="small">可新增或刪除預設動作。暫停動作不會放進一般課表。</p><div id="exerciseManager"></div><div class="grid"><input id="newExerciseName" placeholder="新增動作名稱"><select id="newExerciseType"><option>腿部</option><option>胸部</option><option>背部</option><option>復健／其他</option></select></div><button id="createExercise" class="primary" style="width:100%;margin-top:8px">新增動作</button></div>
+<div class="card"><h2>資料與版本</h2><p class="small">本工具可直接修改這個 HTML 檔案持續更新。請保留原始檔及 JSON 備份。若要修改功能或畫面，可把 HTML 檔重新提供給 ChatGPT 接續修改。</p><button id="resetData" class="danger" style="width:100%">清除本機所有紀錄</button></div>
+</section>
+<footer>單機版健身紀錄工具｜資料只保存在目前瀏覽器</footer>
+</main>
+<script>
+const KEY='my_gym_log_v1';
+const initialExercises=[
+{name:'腿推機',type:'腿部'},{name:'腿後勾',type:'腿部'},{name:'腿部伸展',type:'腿部'},{name:'V-squat',type:'腿部'},{name:'深蹲',type:'腿部'},{name:'硬舉',type:'腿部'},{name:'RDL',type:'腿部'},{name:'臀推',type:'腿部'},{name:'外展',type:'腿部'},{name:'內收',type:'腿部'},{name:'保加利亞分腿蹲',type:'腿部'},{name:'弓箭步',type:'腿部'},
+{name:'史密斯臥推',type:'胸部'},{name:'胸推機',type:'胸部'},{name:'插銷胸推機',type:'胸部'},{name:'機械上胸推',type:'胸部'},{name:'夾胸機',type:'胸部'},{name:'啞鈴飛鳥',type:'胸部'},{name:'側平舉',type:'胸部'},{name:'三頭下拉',type:'胸部'},
+{name:'啞鈴划船',type:'背部'},{name:'低位背部划船',type:'背部'},{name:'雙軸低拉划船機',type:'背部'},{name:'胸托划船',type:'背部'},{name:'坐姿划船',type:'背部'},{name:'臉拉',type:'背部'},{name:'二頭彎舉',type:'背部'},{name:'槌式彎舉',type:'背部'},
+{name:'有氧走路',type:'復健／其他'}
+];
+const paused=['滑輪下拉','引體向上'];
+const historical=[];
+let db=loadDB();
+function loadDB(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.sessions&&x.exercises)return x}catch(e){}return {exercises:initialExercises,sessions:historical.map((r,i)=>({id:'old'+i,date:r[0],type:r[1],items:r[2].map(a=>({name:a[0],me:a[1],wife:a[2]})),backPain:'',shoulderPain:'',response:'',phase:'目前訓練期',notes:''}))}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+function latest(name,who){let all=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));for(let s of all){let x=(s.items||[]).find(i=>i.name===name);if(x&&x[who]!==undefined&&x[who]!==null&&x[who]!=='')return x[who]}return ''}
+function dateNow(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let current=[];
+function switchTab(t){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(t).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='history')renderHistory();if(t==='stats')renderStats();if(t==='settings')renderManager()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function relevant(type){return db.exercises.filter(e=>e.type===type&&!paused.includes(e.name))}
+function buildWorkout(){let type=document.getElementById('workType').value;current=relevant(type).map(e=>({name:e.name,me:latest(e.name,'me'),wife:latest(e.name,'wife'),on:false}));if(!current.length)current=db.exercises.filter(e=>!paused.includes(e.name)).map(e=>({name:e.name,me:latest(e.name,'me'),wife:latest(e.name,'wife'),on:false}));renderExercises()}
+function renderExercises(){let box=document.getElementById('exerciseList');box.innerHTML='';current.forEach((x,i)=>{let div=document.createElement('div');div.className='exercise';div.innerHTML=`<div class="exercise-head"><strong>${esc(x.name)}</strong><label class="check"><input type="checkbox" ${x.on?'checked':''} data-i="${i}" class="useEx"> 本次有做</label></div><div class="grid"><div><label>我（kg／備註）</label><input class="meVal" data-i="${i}" value="${esc(x.me)}" placeholder="留白代表未記錄"></div><div><label>老婆（kg／備註）</label><input class="wifeVal" data-i="${i}" value="${esc(x.wife)}" placeholder="沒來可留白"></div></div>`;box.appendChild(div)});box.querySelectorAll('.useEx').forEach(el=>el.onchange=()=>current[+el.dataset.i].on=el.checked);box.querySelectorAll('.meVal').forEach(el=>el.oninput=()=>current[+el.dataset.i].me=el.value);box.querySelectorAll('.wifeVal').forEach(el=>el.oninput=()=>current[+el.dataset.i].wife=el.value)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('workType').onchange=buildWorkout;document.getElementById('workDate').value=dateNow();
+document.getElementById('addExercise').onclick=()=>{let name=prompt('輸入要新增的動作名稱');if(!name)return;let e=db.exercises.find(x=>x.name===name);current.push({name,me:latest(name,'me'),wife:latest(name,'wife'),on:true});renderExercises()};
+document.getElementById('saveWorkout').onclick=()=>{let items=current.filter(x=>x.on).map(x=>({name:x.name,me:x.me.trim(),wife:x.wife.trim()}));if(!items.length){alert('請至少勾選一個本次有做的動作');return}let date=document.getElementById('workDate').value;if(!date){alert('請選擇日期');return}let session={id:'s'+Date.now(),date,type:document.getElementById('workType').value,items,backPain:document.getElementById('backPain').value,shoulderPain:document.getElementById('shoulderPain').value,response:document.getElementById('response').value,phase:document.getElementById('phase').value,notes:document.getElementById('notes').value};db.sessions.push(session);persist();alert('已儲存本次訓練！');document.getElementById('notes').value='';buildWorkout()};
+document.getElementById('filterDate').oninput=renderHistory;document.getElementById('filterExercise').oninput=renderHistory;
+function renderHistory(){let d=document.getElementById('filterDate').value,q=document.getElementById('filterExercise').value.trim();let list=db.sessions.filter(s=>(!d||s.date===d)&&(!q||s.items.some(i=>i.name.includes(q)))).sort((a,b)=>b.date.localeCompare(a.date));let el=document.getElementById('historyList');el.innerHTML=list.length?'':'<p class="small">沒有符合條件的紀錄。</p>';list.forEach(s=>{let div=document.createElement('details');div.className='record';div.innerHTML=`<summary>${s.date}　${esc(s.type||'訓練')} <span class="badge">${s.items.length} 個動作</span></summary><div class="record-body"><table><tr><th>動作</th><th>我</th><th>老婆</th></tr>${s.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.me||'—')}</td><td>${esc(i.wife||'—')}</td></tr>`).join('')}</table><p class="small">腰部：${esc(s.backPain||'未記錄')}｜右肩：${esc(s.shoulderPain||'未記錄')}｜訓練後：${esc(s.response||'未記錄')}<br>階段：${esc(s.phase||'未標記')}<br>${esc(s.notes||'')}</p><div class="btnrow"><button data-edit="${s.id}">編輯</button><button class="danger" data-del="${s.id}">刪除</button></div></div>`;el.appendChild(div)});el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('確定刪除此筆紀錄？')){db.sessions=db.sessions.filter(s=>s.id!==b.dataset.del);persist();renderHistory()}});el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSession(b.dataset.edit))}
+function editSession(id){let s=db.sessions.find(x=>x.id===id);if(!s)return;let date=prompt('日期 YYYY-MM-DD',s.date);if(date===null)return;let type=prompt('訓練類型',s.type);if(type===null)return;let lines=s.items.map(i=>`${i.name}|${i.me||''}|${i.wife||''}`).join('\n');let changed=prompt('逐行編輯：動作名稱|你的重量|老婆重量\n'+lines,lines);if(changed===null)return;let items=changed.split('\n').filter(Boolean).map(l=>{let a=l.split('|');return {name:a[0]?.trim(),me:a[1]?.trim()||'',wife:a[2]?.trim()||''}}).filter(x=>x.name);s.date=date;s.type=type;s.items=items;persist();renderHistory();alert('已更新紀錄。')}
+function renderStats(){let sel=document.getElementById('statsExercise');let names=[...new Set(db.sessions.flatMap(s=>s.items.map(i=>i.name)))].sort();let old=sel.value;sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(names.includes(old))sel.value=old;showStats()}
+selChange();function selChange(){document.getElementById('statsExercise').onchange=showStats}
+function showStats(){let name=document.getElementById('statsExercise').value;let arr=db.sessions.filter(s=>s.items.some(i=>i.name===name)).sort((a,b)=>a.date.localeCompare(b.date));let out=document.getElementById('statsContent');if(!arr.length){out.innerHTML='<p class="small">尚無資料。</p>';return}out.innerHTML=`<p class="small">以下依日期列出原始紀錄；包含文字型重量（例如 32+2），不強行換算數值。</p><table><tr><th>日期</th><th>我</th><th>老婆</th><th>階段</th></tr>${arr.map(s=>{let i=s.items.find(x=>x.name===name);return `<tr><td>${s.date}</td><td>${esc(i.me||'—')}</td><td>${esc(i.wife||'—')}</td><td>${esc(s.phase||'')}</td></tr>`}).join('')}</table>`}
+function renderManager(){let el=document.getElementById('exerciseManager');el.innerHTML=db.exercises.map((e,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(e.name)} <span class="badge">${esc(e.type)}</span></span><button class="danger" data-rm="${i}">刪除</button></div>`).join('')+`<p class="small">暫停動作：${paused.join('、')}（不會自動加入課表）</p>`;el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(confirm('刪除預設動作？不會刪除既有歷史紀錄。')){db.exercises.splice(+b.dataset.rm,1);persist();renderManager()}})}
+document.getElementById('createExercise').onclick=()=>{let name=document.getElementById('newExerciseName').value.trim(),type=document.getElementById('newExerciseType').value;if(!name)return;if(db.exercises.some(e=>e.name===name)){alert('這個動作已存在');return}db.exercises.push({name,type});persist();document.getElementById('newExerciseName').value='';renderManager();buildWorkout()};
+document.getElementById('exportJson').onclick=()=>download('健身紀錄備份_'+dateNow()+'.json',JSON.stringify(db,null,2),'application/json');
+document.getElementById('exportCsv').onclick=()=>{let rows=[['日期','訓練類型','動作','我的重量','老婆重量','腰部','右肩','訓練後反應','階段','備註']];db.sessions.forEach(s=>s.items.forEach(i=>rows.push([s.date,s.type,i.name,i.me,i.wife,s.backPain,s.shoulderPain,s.response,s.phase,s.notes])));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('健身紀錄_'+dateNow()+'.csv',csv,'text/csv;charset=utf-8')};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.sessions||!x.exercises)throw Error();if(!confirm('確定以備份內容取代目前所有資料？'))return;db=x;persist();alert('還原完成');buildWorkout()}catch(err){alert('檔案格式不正確，無法還原')}e.target.value=''};
+document.getElementById('resetData').onclick=()=>{if(confirm('確定清除本機所有資料？請先備份。此動作無法復原。')){localStorage.removeItem(KEY);db=loadDB();persist();buildWorkout();alert('已重設為初始資料')}}; 
+buildWorkout();persist();
+</script>
+</body></html>
