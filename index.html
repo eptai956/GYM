@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172b4d">
-<title>雙人健身紀錄</title>
+<title>健身紀錄</title>
 <style>
 :root{--bg:#f3f5f8;--card:#fff;--ink:#172b4d;--muted:#667085;--line:#e4e8ef;--accent:#2457a7;--soft:#eaf1fc;--danger:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#202939;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -31,10 +31,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;b
 .metric{font-size:22px;font-weight:750;color:var(--ink)}.pill{display:inline-block;background:#f2f4f7;border-radius:7px;padding:3px 7px;margin:2px;font-size:12px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
 @media(min-width:600px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+.grid>div{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:44px}input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 </style>
 </head>
 <body>
-<header><h1>雙人健身紀錄</h1><p>快速記錄・個別重量・歷史查詢・自行備份</p></header>
+<header><h1>健身紀錄</h1><p>快速記錄・個別重量・歷史查詢・自行備份</p></header>
 <main>
 <div class="tabs">
 <button class="tab active" data-tab="new">今日紀錄</button>
